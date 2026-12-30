@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'META365-v3.1-design-ha-llegado.zip'
+      - 'META365*.zip'
       - '.github/workflows/android.yml'
 
 jobs:
@@ -35,7 +35,7 @@ jobs:
       - name: Extraer proyecto
         run: |
           mkdir project
-          unzip -q META365-v3.1-design-ha-llegado.zip -d project
+          unzip -q META365*.zip -d project
 
       - name: Compilar APK
         run: |
