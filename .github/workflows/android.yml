@@ -1,0 +1,49 @@
+
+name: Compilar META 365
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'META365-v3.1-design-ha-llegado.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extraer proyecto
+        run: |
+          mkdir project
+          unzip -q META365-v3.1-design-ha-llegado.zip -d project
+
+      - name: Compilar APK
+        run: |
+          PROJECT_DIR=$(dirname "$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
+          test -n "$PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: META365-APK
+          path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
